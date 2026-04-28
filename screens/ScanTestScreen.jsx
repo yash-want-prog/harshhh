@@ -42,10 +42,8 @@ export default function ScanTestScreen() {
                     return;
                 }
 
-                // FIX: Register BEFORE setting the event listener
                 await NfcManager.registerTagDiscovery();
 
-                // Now set the listener — events will fire after registerTagDiscovery
                 NfcManager.setEventListener(NfcEvents.DiscoveredTag, (tag) => {
                     let uid = '';
                     if (tag.nfcId) {
@@ -74,8 +72,10 @@ export default function ScanTestScreen() {
         initNfc();
 
         return () => {
-            NfcManager.setEventListener(NfcEvents.DiscoveredTag, null);
-            NfcManager.unregisterTagDiscovery().catch(() => {});
+            if (NfcManager && NfcEvents) {
+                NfcManager.setEventListener(NfcEvents.DiscoveredTag, null);
+                NfcManager.unregisterTagDiscovery().catch(() => {});
+            }
         };
     }, []);
 
